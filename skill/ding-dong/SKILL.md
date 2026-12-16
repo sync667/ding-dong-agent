@@ -55,7 +55,8 @@ Settings live in `~/.config/ding-dong-agent/config`:
 
 ## Rules
 
-- **After any change**, run `dingdong test` so the user hears the result, and tell them what played.
+- **After a sound-setting change**, run `dingdong test` in the primary session so the user hears the result, and tell them what played. Never run it automatically from a sub-agent or just because sub-agent work finished; it deliberately plays an audible sound.
+- **Sub-agent completions:** do not invoke `dingdong done`, `dingdong input` or `dingdong test` for a sub-agent's completion. The installed hook ignores payloads marked as sub-agent events.
 - **Uneven volume:** if the user says sounds are too loud or too quiet overall, change `TARGET_LEVEL`, not `VOLUME`. If one sound still stands out, check `dingdong levels`.
 - **Random mode warning:** random and search sounds are user-uploaded and can be loud, rude or NSFW. Before switching a user to random mode, mention that, and suggest `dingdong christmas`, a calm category such as `sound effects`, or a low `VOLUME` if kids or colleagues are around.
 - **No network in the hooks:** URLs are downloaded once into `~/.config/ding-dong-agent/sounds/`. Random mode plays from the cache in `~/.cache/ding-dong-agent/` and refills it in the background.

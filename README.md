@@ -221,6 +221,7 @@ Settings are stored in `~/.config/ding-dong-agent/config`, one `KEY="value"` per
   - If a sound is still playing when another session rings, that session shows only its notification.
 - **No double dings.**
   - Devin also loads Claude Code's `~/.claude/settings.json` hooks. A Claude hook that runs inside Devin is recognised and skipped (there's no `transcript_path` and `DEVIN_PROJECT_DIR` is set).
+  - Hook payloads marked as sub-agent events are ignored, so a sub-agent finishing does not ring the doorbell.
   - The same event from the same session within `DEDUPE_SECONDS` plays only once.
 - **Notification title.** It shows the agent and the project, for example *"Codex: my-repo"*. In random mode the message also includes the sound's title.
 - **URLs are downloaded once.** Sounds from `track <url>` are saved in `~/.config/ding-dong-agent/sounds/`. Downloads must be audio files of at most 6 MB.
