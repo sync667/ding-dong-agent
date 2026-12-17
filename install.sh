@@ -2,7 +2,7 @@
 # ding-dong-agent installer.
 #
 # From a clone:  ./install.sh [options]
-# One line:      curl -fsSL https://raw.githubusercontent.com/sync667/ding-dong-agent/v1.3.0/install.sh | sh -s -- [options]
+# One line:      curl -fsSL https://raw.githubusercontent.com/sync667/ding-dong-agent/v1.3.1/install.sh | sh -s -- [options]
 #
 # Run from a clone, it uses the files next to it. Piped into sh, it downloads
 # the release tagged below over HTTPS into a temporary folder, runs installer.py
@@ -12,7 +12,7 @@
 # Options are passed to installer.py: --agents, --dry-run, --uninstall, --no-skill, --force.
 set -eu
 
-VERSION="v1.3.0"
+VERSION="v1.3.1"
 ARCHIVE="https://github.com/sync667/ding-dong-agent/archive/refs/tags/${VERSION}.tar.gz"
 
 say() { printf 'ding-dong-agent: %s\n' "$*" >&2; }

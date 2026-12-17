@@ -20,7 +20,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 HOME = Path.home()
 APP = "ding-dong-agent"
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / APP
