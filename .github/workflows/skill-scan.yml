@@ -31,7 +31,7 @@ jobs:
         run: |
           skill-scanner scan-all skill --recursive --use-behavioral --use-trigger --policy strict \
             --format sarif --output skill-scanner.sarif --fail-on-findings
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         if: always() && hashFiles('skill-scanner.sarif') != ''
         with:
           sarif_file: skill-scanner.sarif
