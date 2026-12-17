@@ -514,6 +514,16 @@ def imported_by_devin(agent, payload):
     return agent == "claude" and "transcript_path" not in payload and bool(os.environ.get("DEVIN_PROJECT_DIR"))
 
 
+def is_subagent_event(payload):
+    event_name = str(payload.get("hook_event_name", "")).lower()
+    return (
+        "subagent" in event_name
+        or bool(payload.get("agent_id"))
+        or bool(payload.get("agent_transcript_path"))
+        or payload.get("is_subagent") is True
+    )
+
+
 def project_name(payload):
     for value in (
         payload.get("cwd"),
@@ -537,7 +547,7 @@ def play(event, conf, agent="", payload=None):
     is_input = event == "input"
     mode = effective_mode(is_input, conf)
     key = "{}:{}".format(event, payload.get("session_id") or "-")
-    if mode == "off" or imported_by_devin(agent, payload) or duplicate(key, conf):
+    if mode == "off" or is_subagent_event(payload) or imported_by_devin(agent, payload) or duplicate(key, conf):
         return None
     sound, title, played = None, None, False
     try:

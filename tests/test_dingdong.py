@@ -125,6 +125,21 @@ class NotifySoundTest(unittest.TestCase):
             os.environ.pop("DEVIN_PROJECT_DIR", None)
             self.assertFalse(self.ns.imported_by_devin("claude", {}))
 
+    def test_subagent_completion_is_silent(self):
+        conf = self.ns.load_conf()
+        payloads = (
+            {"hook_event_name": "SubagentStop", "session_id": "1"},
+            {"agent_id": "agent-1", "agent_transcript_path": "/tmp/agent.jsonl", "session_id": "2"},
+            {"is_subagent": True, "session_id": "3"},
+        )
+        for payload in payloads:
+            with self.subTest(payload=payload), mock.patch.object(self.ns, "play_file") as play_file, mock.patch.object(
+                self.ns, "notify"
+            ) as notify:
+                self.assertIsNone(self.ns.play("done", conf, "claude", payload))
+                play_file.assert_not_called()
+                notify.assert_not_called()
+
     def test_track_mode_plays_configured_file_and_notifies(self):
         sound = self.home / "wow.mp3"
         sound.write_bytes(b"x")
