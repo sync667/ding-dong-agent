@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Sub-agent completion events are ignored, so finishing a sub-agent no longer plays a sound or shows a notification.
+
 ## 1.3.0
 
 - **Loudness levelling:**
