@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the tagged one-line install
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Tag matches pyproject.toml, install.sh and CHANGELOG.md
+        run: |
+          version="v$(python3 -c 'import re; print(re.search(r"^version = \"(.+)\"", open("pyproject.toml").read(), re.M).group(1))')"
+          [ "$TAG" = "$version" ] || { echo "tag $TAG is not pyproject version $version"; exit 1; }
+          grep -q "^VERSION=\"$TAG\"$" install.sh || { echo "install.sh VERSION is not $TAG"; exit 1; }
+          grep -q "^## ${TAG#v}$" CHANGELOG.md || { echo "CHANGELOG.md has no section for ${TAG#v}"; exit 1; }
+      - name: One-line install from GitHub (real download of the tag)
+        run: |
+          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${TAG}/install.sh"
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          cd "$RUNNER_TEMP"
+          curl -fsSL "$url" | sh -s -- --agents claude --dry-run
+          curl -fsSL "$url" | sh -s -- --agents claude
+          "$HOME/.local/bin/dingdong" status
+          curl -fsSL "$url" | sh -s -- --agents claude --uninstall
+          test ! -e "$HOME/.local/bin/dingdong"
+
+  release:
+    name: Create the GitHub release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="## ${TAG#v}" '$0 == v { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+      - name: Create release
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "release $TAG already exists"
+          else
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+                  --title "ding-dong-agent ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
